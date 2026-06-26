@@ -1,0 +1,9 @@
+2026-06-15T08:08:40.3676621-07:00
+
+Codex notified the user that the foldseek-structural-search skill uses Foldseek and related services and that relevant terms should be checked at:
+
+- https://search.foldseek.com/search
+- https://github.com/steineggerlab/foldseek
+
+This notice was created before the first local workflow smoke-test use of the skill in Master Codex.
+

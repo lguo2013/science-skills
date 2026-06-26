@@ -1,0 +1,9 @@
+2026-06-15T07:42:24.3658283-07:00
+
+Codex notified the user that the openfda-database skill uses openFDA data and that relevant terms should be checked at:
+
+- https://open.fda.gov/apis/
+- https://open.fda.gov/license
+
+This notice was created before the first local smoke-test use of the skill in Master Codex.
+

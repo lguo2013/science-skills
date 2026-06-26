@@ -1,0 +1,9 @@
+2026-06-15T07:52:49.6665434-07:00
+
+Codex notified the user that the protein-sequence-similarity-search skill may use ColabFold MMseqs2 and EBI BLAST sources and that relevant terms should be checked at:
+
+- https://colabfold.com
+- https://www.ebi.ac.uk/jdispatcher/sss/ncbiblast
+
+This notice was created before the first local workflow smoke-test use of the skill in Master Codex.
+

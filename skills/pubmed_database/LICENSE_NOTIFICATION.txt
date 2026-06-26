@@ -1,0 +1,9 @@
+2026-06-15T07:47:07.6142746-07:00
+
+Codex notified the user that the pubmed-database skill uses PubMed and NCBI sources and that relevant terms should be checked at:
+
+- https://pubmed.ncbi.nlm.nih.gov/disclaimer/
+- https://www.ncbi.nlm.nih.gov/home/about/policies/
+
+The user should also check the license of any papers retrieved by the skill before reuse. This notice was created before the first local duplicate-route smoke-test use of the skill in Master Codex.
+

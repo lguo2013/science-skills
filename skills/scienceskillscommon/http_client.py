@@ -59,7 +59,6 @@ from __future__ import annotations
 import contextlib
 import datetime
 import email.utils
-import fcntl
 import gzip
 import http.client
 import json
@@ -67,11 +66,22 @@ import logging
 import os
 import random
 import re
+import tempfile
 import time
 from typing import Any, Iterator
 import urllib.error
 import urllib.parse
 import urllib.request
+
+try:
+  import fcntl  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover - Windows fallback.
+  fcntl = None
+
+if os.name == "nt":
+  import msvcrt
+else:  # pragma: no cover - only used on Windows.
+  msvcrt = None
 
 __all__ = [
     "HttpClient",
@@ -112,6 +122,28 @@ _THROTTLE_BACKPRESSURE: dict[str, float] = {
 }
 
 
+def _lock_file_exclusive(file_obj) -> None:
+  if fcntl is not None:
+    fcntl.flock(file_obj, fcntl.LOCK_EX)
+    return
+  if msvcrt is not None:
+    file_obj.seek(0)
+    msvcrt.locking(file_obj.fileno(), msvcrt.LK_LOCK, 1)
+    return
+  raise RuntimeError("No supported file locking implementation available.")
+
+
+def _unlock_file(file_obj) -> None:
+  if fcntl is not None:
+    fcntl.flock(file_obj, fcntl.LOCK_UN)
+    return
+  if msvcrt is not None:
+    file_obj.seek(0)
+    msvcrt.locking(file_obj.fileno(), msvcrt.LK_UNLCK, 1)
+    return
+  raise RuntimeError("No supported file locking implementation available.")
+
+
 class _RateLimiter:
   """Enforces a minimum interval between requests.
 
@@ -130,7 +162,9 @@ class _RateLimiter:
       qps: Maximum queries per second.
     """
     self._min_interval = 1.0 / qps
-    self._lock_file = f"/tmp/{PROJECT_NAME}-{hostname}.lock"
+    self._lock_file = os.path.join(
+        tempfile.gettempdir(), f"{PROJECT_NAME}-{hostname}.lock"
+    )
 
   def wait(self, min_sleep: float = 0.0):
     """Block until the next request is allowed.
@@ -141,7 +175,7 @@ class _RateLimiter:
         into the same call.
     """
     with open(self._lock_file, "a+") as f:
-      fcntl.flock(f, fcntl.LOCK_EX)
+      _lock_file_exclusive(f)
       try:
         f.seek(0)
         content = f.read().strip()
@@ -156,7 +190,7 @@ class _RateLimiter:
         f.write(str(time.monotonic()))
         f.flush()
       finally:
-        fcntl.flock(f, fcntl.LOCK_UN)
+        _unlock_file(f)
 
 
 def _maybe_decompress(
